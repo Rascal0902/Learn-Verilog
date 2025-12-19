@@ -1,0 +1,414 @@
+Quartus II
+Version 9.1 Build 350 03/24/2010 Service Pack 2 SJ Web Edition
+11
+1000
+OFF
+OFF
+OFF
+ON
+ON
+ON
+FV_OFF
+Level2
+0
+0
+VRSM_ON
+VHSM_ON
+0
+-- Start Library Paths --
+-- End Library Paths --
+-- Start VHDL Libraries --
+-- End VHDL Libraries --
+# entity
+regfile
+# storage
+db|ARM_System.(5).cnf
+db|ARM_System.(5).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|basic_modules.v
+3ad1c2d530c523106df2cf99b82363ba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+datapath:i_datapath|regfile:i_regfile
+}
+# macro_sequence
+
+# end
+# entity
+alu
+# storage
+db|ARM_System.(6).cnf
+db|ARM_System.(6).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|basic_modules.v
+3ad1c2d530c523106df2cf99b82363ba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+datapath:i_datapath|alu:i_alu
+}
+# macro_sequence
+
+# end
+# entity
+adder_32bit
+# storage
+db|ARM_System.(7).cnf
+db|ARM_System.(7).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|basic_modules.v
+3ad1c2d530c523106df2cf99b82363ba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32
+}
+# macro_sequence
+
+# end
+# entity
+adder_1bit
+# storage
+db|ARM_System.(8).cnf
+db|ARM_System.(8).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|basic_modules.v
+3ad1c2d530c523106df2cf99b82363ba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit31
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit30
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit29
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit28
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit27
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit26
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit25
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit24
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit23
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit22
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit21
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit20
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit19
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit18
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit17
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit16
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit15
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit14
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit13
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit12
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit11
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit10
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit9
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit8
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit7
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit6
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit5
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit4
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit3
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit2
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit1
+datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit0
+}
+# macro_sequence
+
+# end
+# entity
+RV32I
+# storage
+db|ARM_System.(0).cnf
+db|ARM_System.(0).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+|
+}
+# macro_sequence
+
+# end
+# entity
+controller
+# storage
+db|ARM_System.(1).cnf
+db|ARM_System.(1).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+controller:i_controller
+}
+# macro_sequence
+
+# end
+# entity
+maindec
+# storage
+db|ARM_System.(2).cnf
+db|ARM_System.(2).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+controller:i_controller|maindec:i_maindec
+}
+# macro_sequence
+OP_R7'b0110011OP_I_Arith7'b0010011OP_I_Load7'b0000011 OP_S7'b0100011 OP_B7'b1100011 OP_U_LUI7'b0110111OP_J_JAL7'b1101111OP_I_JALR7'b1100111 
+# end
+# entity
+aludec
+# storage
+db|ARM_System.(3).cnf
+db|ARM_System.(3).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+controller:i_controller|aludec:i_aludec
+}
+# macro_sequence
+OP_R7'b0110011OP_I_Arith7'b0010011OP_I_Load7'b0000011 OP_I_JALR7'b1100111 OP_B7'b1100011 OP_S7'b0100011 OP_U_LUI7'b0110111
+# end
+# entity
+datapath
+# storage
+db|ARM_System.(4).cnf
+db|ARM_System.(4).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+datapath:i_datapath
+}
+# macro_sequence
+
+# end
+# entity
+hazard
+# storage
+db|ARM_System.(9).cnf
+db|ARM_System.(9).cnf
+# logic_option {
+AUTO_RAM_RECOGNITION
+ON
+}
+# case_sensitive
+# source_file
+|users|user|desktop|codespace|computerarhitecture|risc-v_pipeline_simulator|arm_system|rv32i_core|rv32icpu.v
+c25274a274e4e727b1ee39f7deecbcba
+8
+# internal_option {
+HDL_INITIAL_FANOUT_LIMIT
+OFF
+AUTO_RESOURCE_SHARING
+OFF
+AUTO_RAM_RECOGNITION
+ON
+AUTO_ROM_RECOGNITION
+ON
+IGNORE_VERILOG_INITIAL_CONSTRUCTS
+OFF
+VERILOG_CONSTANT_LOOP_LIMIT
+5000
+VERILOG_NON_CONSTANT_LOOP_LIMIT
+250
+}
+# hierarchies {
+hazard:i_hazard
+}
+# macro_sequence
+
+# end
+# complete
+

@@ -1,0 +1,132 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{geometry}
+\usepackage{graphicx}
+\geometry{margin=1in}
+\usepackage{kotex}
+\usepackage{hyperref}
+
+\begin{document}
+	{\large \textbf{Computer Architecture hw 1}} \newline
+	
+	{\large \textbf{2023320123 박건호}} \newline
+	
+    \section{Overall Structure and Controller}
+
+    \includegraphics[width=0.8\textwidth]{./image/1.png}
+
+    이 코드들은 RV32I ISA instruction을 단일 사이클(single cycle)로 실행하는 간단한 RISC-V 프로세서 구현 코드이다. 프로세서는 하나의 클록 사이클 내에서 명령어 인출(Fetch), 해석(Decode), 실행(Execute), 메모리 접근(Memory Access), 그리고 결과 기록(Write-back)까지의 모든 단계를 수행한다.
+
+    전체 구조는 제어부(Controller)와 데이터패스(Datapath)로 구분된다. 제어부는 명령어의 opcode 및 funct 필드를 해석하여, 각 hardware block이 수행해야 할 동작을 control signal로 생성한다. datapath는 register file, ALU, immediate generator, branch and jump logic, PC 갱신 회로 등으로 구성되어 있으며, 실제 연산과 데이터의 흐름을 담당한다.
+
+    \includegraphics[width=0.8\textwidth]{./image/1-1.png}
+
+    Controller는 Main Decoder와 ALU Decoder의 두 하위 module로 나뉜다. Main Decoder는 instruction의 형식을 판별하여 register write, memory access, branch, jump 등과 같은 제어 신호를 설정하고, ALU Decoder는 funct3와 funct7 field를 해석하여 ADD, SUB, AND, OR, XOR 등 세부적인 연산 동작을 결정한다.
+
+    \section{Main Decoder module}
+
+    Main Decoder는 instruction의 opcode를 입력으로 받아 instruction type를 판별하고, CPU의 전체적인 동작을 결정하는 주요 controll signal를 생성하는 모듈이다. 이 module은 instruction가 연산 instruction인지, memory access instruction인지, 또는 branch.jump instruction인지를 구분하여 해당 기능을 수행할 수 있도록 controll signal를 설정한다.
+
+    module input은 7bit 크기의 opcode이며, 출력은 총 아홉 개의 controll signal로 구성된다. model output에는 auipc, lui, regwrite, alusrc, memtoreg, memwrite, branch, jal, jalr가 포함된다. 각각의 signal는 processor 내부의 다른 block들이 수행해야 할 동작을 controll하는 역할을 한다.
+
+    \includegraphics[width=0.8\textwidth]{./image/1-1-2.jpg}
+
+    Main Decoder의 inner logic은 opcode 값에 따라 미리 정의된 controll signal pattern을 선택하여 controls register에 저장하고, 이를 각 controll signal로 분해하는 방식으로 동작한다. 예를 들어, R-type instruction(0110011)은 register간 연산이 수행되므로 regwrite 신호를 1로, alusrc를 0으로 설정한다. I-type arithmetic instruction(0010011)은 immediate number를 ALU의 피연산자로 사용하기 위해 alusrc를 1로 설정한다. Load instruction(0000011)은 memory에서 데이터를 읽어 register로 전달하기 위해 memtoreg를 1로, Store instruction(0100011)은 memory에 데이터를 기록하기 위해 memwrite를 1로 설정한다.
+
+    Branch 명령(1100011)은 branch 신호를 1로 하여 분기 동작을 수행하고, 점프 명령(JAL: 1101111, JALR: 1100111)은 각각 jal과 jalr 신호를 활성화하여 프로그램 카운터가 점프 대상 주소로 이동하도록 한다. 또한 LUI(0110111)와 AUIPC 명령은 상수 로딩이나 PC 기반의 immediate수 연산을 위해 별도의 제어 신호를 출력한다.
+
+    내부 코드 상에서 reg [8:0] controls;는 모든 control 신호를 하나의 벡터로 묶어 저장하는 역할을 하며, assign {auipc, lui, regwrite, alusrc, memtoreg, memwrite, branch, jal, jalr} = controls; 구문을 통해 이를 개별 신호로 분리한다.
+
+    $always @(*)$ block에서는 opcode값에 따라 control signal pattern을 case문으로 선택한다. 예를 들어, R-type instruction(OP-R)은 $controls <= 9'b0010_0000_0;$으로 설정되어 register 간 연산이 수행되며, I-type arithmetic instruction(OP-I-Arith)은 immediate number를 사용하기 위해 alusrc를 1로 둔다. Load(OP-I-Load) instruction은 memtoreg=1, Store(OP-S) instruction은 memwrite=1로 설정된다. 또한 Branch(OP-B), JAL, JALR, LUI, AUIPC instruction에 대해서도 고유한 패턴이 지정되어 있으며, 각 bit의 조합이 CPU의 동작 모드를 결정한다.
+
+    이 구조는 control signal를 opcode만으로 결정하기 때문에 단순하고 직관적이며, 하위 연산의 세부 결정은 ALU Decoder가 담당한다.
+
+    \section{ALU Decoder module}
+
+    ALU Decoder는 instruction의 opcode, funct7, funct3 field를 조합하여 ALU가 수행해야 할 세부 연산을 결정하는 module이다. 이 module은 Main Decoder로부터 전달된 control signal을 기반으로 실제 arithmetic 및 logic 연산의 종류를 구체적으로 지정한다. 즉, insturction이 덧셈, 뺄셈, 논리곱, 논리합, 배타적 논리합 중 어떤 연산을 수행해야 하는지를 최종적으로 구분하는 역할을 담당한다.
+
+    R-type instruction의 경우 funct7과 funct3 field의 조합을 통해 세부 연산이 결정된다. 예를 들어, funct7이 0000000이고 funct3이 000인 경우에는 덧셈(ADD)이 수행되며, funct7이 0100000이고 funct3이 000이면 뺄셈(SUB)으로 해석된다. 또한 funct3이 111이면 AND, 110이면 OR 연산이 수행된다.
+
+    I-type instruction은 funct3 값만으로 연산이 구분된다. funct3이 000이면 immediate number 덧셈(ADDI), 100이면 Xor(XORI), 110이면 or(ORI), 111이면 and (ANDI) 연산을 수행한다.
+
+    한편 Load, Store, Branch, JALR 명령과 같은 주소 계산 및 branch 관련 명령들은 모두 기본적으로 덧셈(ADD) 연산을 사용한다. ALU 내부에서는 alucontrol 신호의비트(alucontrol[4])가 뺄셈 여부를 판별하는데, 이 값이 1로 설정되면 두 번째 피연산자 B를 보수 처리(~B)하여 2의 보수 연산 방식으로 뺄셈을 수행한다.
+
+    \includegraphics[width=0.8\textwidth]{./image/1-1-1.jpg}
+
+    결과적으로 ALU Decoder는 명령어의 세부 field를 해석하여 ALU가 수행할 구체적인 연산을 지정함으로써, CPU의 산술 및 논리 연산 단계가 올바르게 동작하도록 control하는 핵심적인 역할을 한다.
+
+    aludec module은 input된 opcode, funct7, funct3 field를 조합하여 ALU가 수행할 세부 연산을 결정한다, 즉, alucontrol 신호를 output한다. 코드의 상단에서는 always @(*) block 내에 opcode를 기준으로 instruction type을 분류하고, 그 내부에서 case({funct7, funct3}) 또는 case(funct3) 문을 통해 세부 연산을 설정한다.
+    예를 들어, R-type instruction에서는 $10'b0000000_000$일 때 alucontrol <= 5'b00000으로 ADD, $10'b0100000_000$일 때 5'b10000으로 SUB를 수행한다. 또한 funct3=111은 AND, 110은 OR로 매핑된다.
+    I-type Arithmetic에서는 funct3 값만으로 연산이 결정되며, 000은 ADDI, 100은 XORI, 110은 ORI, 111은 ANDI에 해당한다.
+    그 외의 instruction(Load, Store, Branch, LUI, JALR)은 모두 alucontrol <= 5'b00000으로 설정되어 단순 덧셈 연산으로 처리된다.
+    즉, ALU Decoder는 opcode를 통해 instruction 종류를 구분하고 funct field를 이용해 세부 동작을 지정하는 hierarchical control 구조를 취한다. 이를 통해 Main Decoder와 협력하여 CPU의 instruction 해석을 완성한다.
+
+    \section{Datapath module}
+
+    \includegraphics[width=0.8\textwidth]{./image/1-2.jpg}
+
+    Datapath는 instruction 실행 과정에서 필요한 모든 data의 이동과 연산을 실제로 수행하는 핵심 구성 요소이다. 이 module은 register file로부터 data를 읽고, immeditate number를 생성하며, ALU를 통해 연산을 수행한 뒤, 결과를 다시 memory나 register에 기록한다. 또한 branch나 jump instruction의 조건을 판정하고, 이에 따라 PC를 갱신하는 역할을 수행한다.
+
+    이 module input은 clk과 reset 신호, instruction, 그리고 controller에서 전달되는 control signal(auipc, lui, alusrc, branch 등)과 memory로부터의 input data(MemRdata)로 구성된다. output은 pc, ALU 연산 result(aluout), 그리고 memory에 저장할 데이터(MemWdata)이다.
+
+    Datapath의 내부 동작은 다음과 같은 절차로 이루어진다.
+    먼저 명령어로부터 rs1, rs2, rd, funct3, opcode 등의 field를 추출한다. 이후 명령어의 형식에 따라 immediate number를 생성하는데, I-type, S-type, B-type, J-type, U-type 각각에 대해 해당 비트를 sign extention하여 계산한다. 예를 들어, B-type 명령의 경우 $inst[31], inst[7], inst[30:25], inst[11:8]$ 의 형태로 immediate number가 구성된다.
+
+    ALU의 두 input은 control signal에 따라 선택된다. 첫 번째 피연산자(alusrc1)는 명령어가 AUIPC일 경우 pc, LUI일 경우 constant 0, 그 외에는 register rs1의 데이터가 사용된다. 두 번째 피연산자(alusrc2)는 instruction의 종류에 따라 immediate number(imm) 또는 register rs2의 data 중 하나가 선택된다. ALU는 이러한 두 피연산을 이용해 덧셈, 뺄셈, 논리곱, 논리합, 배타적 논리합 등의 연산을 수행하며, 그 과정에서 N, Z, C, V 등의 상태 flag를 산출한다.
+
+    branch 및 jump 명령의 경우, ALU에서 생성된 flag를 바탕으로 branch 조건을 판정한다. BEQ 명령은 Z flag가 1일 때, BNE는 Z가 0일때 branch를 수행한다. 또한 BLT는 N과 V flag가 다를 때, BGEU는 C flag가 1일 때 조건이 참이 된다. target instruction는 instruction의 종류에 따라 계산 방식이 달라지며, 일반적인 branch는 pc + imm, JAL 명령은 pc + immJ, JALR 명령은 rs1 + immI를 통해 결정된다.
+
+    PC는 위의 조건에 따라 갱신된다. branch나 jump condition이 참일 경우 해당 target address로 변경되며, condition이 거짓일 경우 다음 instruction으로 넘어가기 위해 pc + 4로 증가한다.
+
+    마지막으로, register file에 기록될 data는 instruction type에 따라 선택된다. JAL과 JALR 명령의 경우 복귀 주소인 pc + 4가 저장되며, Load instruction에서는 memory에서 읽은 data(MemRdata)가, 그 외의 instruction에서는 ALU의 연산 결과(aluout)가 저장된다.
+
+    Datapath는 CPU 내부의 모든 datapath와 연산 흐름을 통합적으로 제어하는 중심 구조임을 확인할 수 있다.
+
+    내부 코드 상에서는 먼저 assign rs1 = inst[19:15]; 등의 구문을 통해 instruction field를 분리하고, instruction 형식에 따라 immediate를 조합해 sign extension한다.
+
+    예를 들어, $assign br_imm[12:1] = {inst[31], inst[7], inst[30:25], inst[11:8]};$처럼 B-type의 bit를 재배열하여 branch offset을 계산하며, 이후 $se_br_imm$로 확장된다.
+
+    PC는 $always @(negedge clk, negedge reset_n)$ block 에서 control되며, branch, jump condition에 따라 $branch_dest, jal_dest, jalr_dest$ 중 하나로 갱신된다. $beq_taken, bne_taken$ 등의 signal은 ALU의 flag를 이용해 조건 분기를 결정하며, 조건이 충족되지 않으면 기본적으로 pc + 4가 실행된다.
+
+    ALU 입력은 두 개의 선택 block으로 구성된다. 첫 번째 피연산자(alusrc1)는 AUIPC일 경우 PC, LUI일 경우 0, 그 외엔 rs1-data를 사용하며, 두 번째 피연산자(alusrc2)는 instruction 형식에 따라 immediate number 또는 rs2-data 중 하나를 선택한다.
+
+    마지막으로 register file에 쓰여지는 rd-data는 instruction type에 따라 다르게 선택된다. jal이나 jalr 명령의 경우 pc + 4가 target address로 저장되며, memtoreg이 활성화되면 메모리로부터 읽은 값 MemRdata가 저장된다. 그 외의 경우 ALU 결과가 기록된다.
+
+    이 module은 내부적으로 regfile과 alu 인스턴스를 연결하여 control signal 흐름에 따라 데이터 경로를 완성하며, instruction 실행의 전 과정을 single cycle 내에 처리할 수 있도록 설계되어 있다.
+
+    \section{Register File module}
+    \includegraphics[width=0.8\textwidth]{./image/1-2-2.jpg}
+
+    register file은 32개의 32비트 register로 구성되어 있으며, 각 instruction에서 필요한 피연산자를 읽고 연산 결과를 다시 저장하는 역할을 수행한다. RV32I ISA 따라 레지스터 x0은 항상 0으로 고정되어 있으며, 어떤 instruction에서도 값이 변경되지 않는다.
+
+    이 module의 input은 clk, write 허용 신호(we), read address(rs1, rs2), write address(rd), 그리고 write data(rd-data)이며, output은 읽은 data(rs1-data, rs2-data)로 구성된다.
+
+    register file은 asynchronous read와 synchronous write 방식으로 동작한다. write 연산은 클록의 negedge에서 we signal이 1일 때 수행되며, rd가 0일 값이 항상 0으로 유지된다. read 연산은 클록에 의존하지 않고 combinational logic를 통해 즉시 수행되며, read address(rs)가 0일 경우에도 항상 0이 출력된다.
+
+    코드 내부 구조를 살펴보면, register file은 각 레지스터를 배열이 아닌 개별 변수(x1~x31)로 선언하여 명시적으로 구분하였다. 이러한 설계는 배열 인덱싱보다 직관적인 접근이 가능하다는 장점이 있으며, 각 레지스터의 동작을 case문을 통해 구체적으로 표현하여 hardware 레벨에서의 data 흐름을 명확히 보여준다. write 동작은 always @(negedge clk)를 이용한 clk의 negedge에서 수행되어 read 연산과 충돌하지 않도록 하였으며, 이는 single cycle CPU 구조에서 자주 사용되는 안정적인 방식이다. 또한 read 동작은 always @(*)를 이용한 combinational logic를 기반으로 하여 address가 변경될 때 즉시 반응하도록 구현되어 있다. 
+
+    \section{ALU module}
+    \includegraphics[width=0.8\textwidth]{./image/1-2-1.jpg}
+
+    ALU(Arithmetic Logic Unit)는 두 input 값을 받아 arithmetic, logic 연산을 수행하고, 그 result와 상태 Flag를 output하는 핵심 연산 장치이다. 이 module은 instruction의 연산 단계에서 중심적인 역할을 담당하며, 덧셈, 뺄셈, 논리곱, 논리합, 배타적 논리합 등의 기본 연산을 수행한다.
+
+    input은 두 피연산자 $a[31:0], b[31:0]$, 그리고 ALU의 연산 종류를 지정하는 control signal $alucontrol[4:0]$으로 구성된다. output은 32비트 연산 결과($result[31:0]$)와 네 가지 상태 Flag인 N, Z, C, V이다.
+
+    ALU의 핵심 동작은 $alucontrol[4]$ bit를 기준으로 결정된다. 이 bit가 1일 경우, 두 번째 피연산자 B를 반전(~B)시키고 carry 입력을 1로 설정하여 뺄셈(SUB) 연산을 수행한다. 반면, $alucontrol[4]$가 0이면 단순히 두 input을 더하는 덧셈(ADD) 연산이 수행된다. 내부적으로는 32개의 1비트 adder를 직렬로 연결한 ripple-carry adder 구조로 구현되어 있으며, 마지막 carry와 결과 bit들을 이용해 다음과 같은 상태 flag를 계산한다.
+
+    N (Negative): 결과의 MSB로, 연산 결과가 음수일 때 1로 설정된다.
+
+    Z (Zero): 전체 결과가 0일 때 1로 설정된다.
+
+    C (Carry): 연산 과정에서 발생한 최종 carry 출력 비트이다.
+
+    V (Overflow): 마지막 두 자리의 carry bit를 XOR 연산하여 산출되며, 부호 있는 연산의 overflow 여부를 나타낸다.
+
+    연산 결과는 alucontrol의 하위 4비트에 의해 최종적으로 선택된다.
+    0000은 덧셈 또는 뺄셈(ADD/SUB), 0001은 논리곱(AND), 0010은 논리합(OR), 0011은 배타적 논리합(XOR), 1000은 SLTU(set less than unsigned) 연산을 의미한다.
+
+    이 ALU module의 내부 코드를 보면 
+    먼저 control signal $alucont[4]$는 ADD과 SUB을 구분하는 MSB로, 해당 값이 1일 경우 $assign b2 = alucont[4] ? ~b : b;$ 구문을 통해 input b를 보수 처리 $(~b)$한다. 이후 a와 b2의 adder32bit를 이용하여 덧셈을 수행한다.
+    adder의 출력으로는 연산 결과 sum과 함께 N, Z, C, V Flag가 생성되며, 이를 이용해 $assign slt = N ^ V;$ 에서 부호 비교(Signed Less Than), $assign sltu = ~C;$ 에서 unsigned 비교(Unsigned Less Than)를 계산한다.
+    마지막으로 always @(*) block에서는 alucont[3:0]의 하위 4bit를 해석하여 최종 결과를 선택한다. 예를 들어 0000은 ADD/SUB 결과(sum), 0001은 AND, 0010은 OR, 0011은 XOR, 1000은 {31'b0, sltu} 형태의 SLTU 결과를 출력한다.
+	
+\end{document}

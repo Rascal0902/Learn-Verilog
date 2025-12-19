@@ -1,0 +1,478 @@
+Analysis & Synthesis report for ARM_System
+Sat Nov 29 23:39:37 2025
+Quartus II Version 9.1 Build 350 03/24/2010 Service Pack 2 SJ Web Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Analysis & Synthesis Summary
+  3. Analysis & Synthesis Settings
+  4. Parallel Compilation
+  5. Analysis & Synthesis Source Files Read
+  6. Analysis & Synthesis Resource Usage Summary
+  7. Analysis & Synthesis Resource Utilization by Entity
+  8. Registers Removed During Synthesis
+  9. Removed Registers Triggering Further Register Optimizations
+ 10. General Register Statistics
+ 11. Multiplexer Restructuring Statistics (Restructuring Performed)
+ 12. Analysis & Synthesis Messages
+ 13. Analysis & Synthesis Suppressed Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 1991-2010 Altera Corporation
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and its AMPP partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, Altera MegaCore Function License 
+Agreement, or other applicable license agreement, including, 
+without limitation, that your use is for the sole purpose of 
+programming logic devices manufactured by Altera and sold by 
+Altera or its authorized distributors.  Please refer to the 
+applicable agreement for further details.
+
+
+
++-----------------------------------------------------------------------------------+
+; Analysis & Synthesis Summary                                                      ;
++------------------------------------+----------------------------------------------+
+; Analysis & Synthesis Status        ; Successful - Sat Nov 29 23:39:37 2025        ;
+; Quartus II Version                 ; 9.1 Build 350 03/24/2010 SP 2 SJ Web Edition ;
+; Revision Name                      ; ARM_System                                   ;
+; Top-level Entity Name              ; RV32I                                        ;
+; Family                             ; Cyclone II                                   ;
+; Total logic elements               ; 3,431                                        ;
+;     Total combinational functions  ; 2,260                                        ;
+;     Dedicated logic registers      ; 1,523                                        ;
+; Total registers                    ; 1523                                         ;
+; Total pins                         ; 189                                          ;
+; Total virtual pins                 ; 0                                            ;
+; Total memory bits                  ; 0                                            ;
+; Embedded Multiplier 9-bit elements ; 0                                            ;
+; Total PLLs                         ; 0                                            ;
++------------------------------------+----------------------------------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Settings                                                                                        ;
++----------------------------------------------------------------------------+--------------------+--------------------+
+; Option                                                                     ; Setting            ; Default Value      ;
++----------------------------------------------------------------------------+--------------------+--------------------+
+; Device                                                                     ; EP2C35F672C6       ;                    ;
+; Top-level entity name                                                      ; RV32I              ; ARM_System         ;
+; Family name                                                                ; Cyclone II         ; Stratix II         ;
+; Use Generated Physical Constraints File                                    ; Off                ;                    ;
+; Use smart compilation                                                      ; Off                ; Off                ;
+; Enable parallel Assembler and TimeQuest Timing Analyzer during compilation ; On                 ; On                 ;
+; Enable compact report table                                                ; Off                ; Off                ;
+; Restructure Multiplexers                                                   ; Auto               ; Auto               ;
+; Create Debugging Nodes for IP Cores                                        ; Off                ; Off                ;
+; Preserve fewer node names                                                  ; On                 ; On                 ;
+; Disable OpenCore Plus hardware evaluation                                  ; Off                ; Off                ;
+; Verilog Version                                                            ; Verilog_2001       ; Verilog_2001       ;
+; VHDL Version                                                               ; VHDL_1993          ; VHDL_1993          ;
+; State Machine Processing                                                   ; Auto               ; Auto               ;
+; Safe State Machine                                                         ; Off                ; Off                ;
+; Extract Verilog State Machines                                             ; On                 ; On                 ;
+; Extract VHDL State Machines                                                ; On                 ; On                 ;
+; Ignore Verilog initial constructs                                          ; Off                ; Off                ;
+; Iteration limit for constant Verilog loops                                 ; 5000               ; 5000               ;
+; Iteration limit for non-constant Verilog loops                             ; 250                ; 250                ;
+; Add Pass-Through Logic to Inferred RAMs                                    ; On                 ; On                 ;
+; Parallel Synthesis                                                         ; On                 ; On                 ;
+; DSP Block Balancing                                                        ; Auto               ; Auto               ;
+; NOT Gate Push-Back                                                         ; On                 ; On                 ;
+; Power-Up Don't Care                                                        ; On                 ; On                 ;
+; Remove Redundant Logic Cells                                               ; Off                ; Off                ;
+; Remove Duplicate Registers                                                 ; On                 ; On                 ;
+; Ignore CARRY Buffers                                                       ; Off                ; Off                ;
+; Ignore CASCADE Buffers                                                     ; Off                ; Off                ;
+; Ignore GLOBAL Buffers                                                      ; Off                ; Off                ;
+; Ignore ROW GLOBAL Buffers                                                  ; Off                ; Off                ;
+; Ignore LCELL Buffers                                                       ; Off                ; Off                ;
+; Ignore SOFT Buffers                                                        ; On                 ; On                 ;
+; Limit AHDL Integers to 32 Bits                                             ; Off                ; Off                ;
+; Optimization Technique                                                     ; Balanced           ; Balanced           ;
+; Carry Chain Length                                                         ; 70                 ; 70                 ;
+; Auto Carry Chains                                                          ; On                 ; On                 ;
+; Auto Open-Drain Pins                                                       ; On                 ; On                 ;
+; Perform WYSIWYG Primitive Resynthesis                                      ; Off                ; Off                ;
+; Auto ROM Replacement                                                       ; On                 ; On                 ;
+; Auto RAM Replacement                                                       ; On                 ; On                 ;
+; Auto Shift Register Replacement                                            ; Auto               ; Auto               ;
+; Auto Clock Enable Replacement                                              ; On                 ; On                 ;
+; Strict RAM Replacement                                                     ; Off                ; Off                ;
+; Allow Synchronous Control Signals                                          ; On                 ; On                 ;
+; Force Use of Synchronous Clear Signals                                     ; Off                ; Off                ;
+; Auto RAM to Logic Cell Conversion                                          ; Off                ; Off                ;
+; Auto Resource Sharing                                                      ; Off                ; Off                ;
+; Allow Any RAM Size For Recognition                                         ; Off                ; Off                ;
+; Allow Any ROM Size For Recognition                                         ; Off                ; Off                ;
+; Allow Any Shift Register Size For Recognition                              ; Off                ; Off                ;
+; Use LogicLock Constraints during Resource Balancing                        ; On                 ; On                 ;
+; Ignore translate_off and synthesis_off directives                          ; Off                ; Off                ;
+; Timing-Driven Synthesis                                                    ; Off                ; Off                ;
+; Show Parameter Settings Tables in Synthesis Report                         ; On                 ; On                 ;
+; Ignore Maximum Fan-Out Assignments                                         ; Off                ; Off                ;
+; Synchronization Register Chain Length                                      ; 2                  ; 2                  ;
+; PowerPlay Power Optimization                                               ; Normal compilation ; Normal compilation ;
+; HDL message level                                                          ; Level2             ; Level2             ;
+; Suppress Register Optimization Related Messages                            ; Off                ; Off                ;
+; Number of Removed Registers Reported in Synthesis Report                   ; 5000               ; 5000               ;
+; Number of Inverted Registers Reported in Synthesis Report                  ; 100                ; 100                ;
+; Clock MUX Protection                                                       ; On                 ; On                 ;
+; Auto Gated Clock Conversion                                                ; Off                ; Off                ;
+; Block Design Naming                                                        ; Auto               ; Auto               ;
+; SDC constraint protection                                                  ; Off                ; Off                ;
+; Synthesis Effort                                                           ; Auto               ; Auto               ;
+; Shift Register Replacement - Allow Asynchronous Clear Signal               ; On                 ; On                 ;
+; Analysis & Synthesis Message Level                                         ; Medium             ; Medium             ;
+; Disable Register Merging Across Hierarchies                                ; Auto               ; Auto               ;
+; Resource Aware Inference For Block RAM                                     ; On                 ; On                 ;
++----------------------------------------------------------------------------+--------------------+--------------------+
+
+
+Parallel compilation was disabled, but you have multiple processors available. Enable parallel compilation to reduce compilation time.
++-------------------------------------+
+; Parallel Compilation                ;
++----------------------------+--------+
+; Processors                 ; Number ;
++----------------------------+--------+
+; Number detected on machine ; 12     ;
+; Maximum allowed            ; 1      ;
++----------------------------+--------+
+
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Source Files Read                                                                                                                                                                    ;
++------------------------------------------+-----------------+------------------------+---------------------------------------------------------------------------------------------------------------------+
+; File Name with User-Entered Path         ; Used in Netlist ; File Type              ; File Name with Absolute Path                                                                                        ;
++------------------------------------------+-----------------+------------------------+---------------------------------------------------------------------------------------------------------------------+
+; ../ARM_System/RV32I_Core/basic_modules.v ; yes             ; User Verilog HDL File  ; C:/Users/USER/Desktop/codespace/computerarhitecture/RISC-V_Pipeline_simulator/ARM_System/RV32I_Core/basic_modules.v ;
+; ../ARM_System/RV32I_Core/RV32ICPU.v      ; yes             ; User Verilog HDL File  ; C:/Users/USER/Desktop/codespace/computerarhitecture/RISC-V_Pipeline_simulator/ARM_System/RV32I_Core/RV32ICPU.v      ;
++------------------------------------------+-----------------+------------------------+---------------------------------------------------------------------------------------------------------------------+
+
+
++-----------------------------------------------------+
+; Analysis & Synthesis Resource Usage Summary         ;
++---------------------------------------------+-------+
+; Resource                                    ; Usage ;
++---------------------------------------------+-------+
+; Estimated Total logic elements              ; 3,431 ;
+;                                             ;       ;
+; Total combinational functions               ; 2260  ;
+; Logic element usage by number of LUT inputs ;       ;
+;     -- 4 input functions                    ; 1790  ;
+;     -- 3 input functions                    ; 362   ;
+;     -- <=2 input functions                  ; 108   ;
+;                                             ;       ;
+; Logic elements by mode                      ;       ;
+;     -- normal mode                          ; 2141  ;
+;     -- arithmetic mode                      ; 119   ;
+;                                             ;       ;
+; Total registers                             ; 1523  ;
+;     -- Dedicated logic registers            ; 1523  ;
+;     -- I/O registers                        ; 0     ;
+;                                             ;       ;
+; I/O pins                                    ; 189   ;
+; Maximum fan-out node                        ; clk   ;
+; Maximum fan-out                             ; 1523  ;
+; Total fan-out                               ; 13446 ;
+; Average fan-out                             ; 3.39  ;
++---------------------------------------------+-------+
+
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                                                     ;
++---------------------------------+-------------------+--------------+-------------+--------------+---------+-----------+------+--------------+----------------------------------------------------------------------------+--------------+
+; Compilation Hierarchy Node      ; LC Combinationals ; LC Registers ; Memory Bits ; DSP Elements ; DSP 9x9 ; DSP 18x18 ; Pins ; Virtual Pins ; Full Hierarchy Name                                                        ; Library Name ;
++---------------------------------+-------------------+--------------+-------------+--------------+---------+-----------+------+--------------+----------------------------------------------------------------------------+--------------+
+; |RV32I                          ; 2260 (33)         ; 1523 (32)    ; 0           ; 0            ; 0       ; 0         ; 189  ; 0            ; |RV32I                                                                     ; work         ;
+;    |controller:i_controller|    ; 25 (0)            ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|controller:i_controller                                             ;              ;
+;       |aludec:i_aludec|         ; 11 (11)           ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|controller:i_controller|aludec:i_aludec                             ;              ;
+;       |maindec:i_maindec|       ; 14 (14)           ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|controller:i_controller|maindec:i_maindec                           ;              ;
+;    |datapath:i_datapath|        ; 2168 (1928)       ; 1491 (499)   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath                                                 ;              ;
+;       |alu:i_alu|               ; 194 (118)         ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu                                       ;              ;
+;          |adder_32bit:iadder32| ; 76 (13)           ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32                  ;              ;
+;             |adder_1bit:bit0|   ; 3 (3)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit0  ;              ;
+;             |adder_1bit:bit10|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit10 ;              ;
+;             |adder_1bit:bit11|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit11 ;              ;
+;             |adder_1bit:bit12|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit12 ;              ;
+;             |adder_1bit:bit13|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit13 ;              ;
+;             |adder_1bit:bit14|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit14 ;              ;
+;             |adder_1bit:bit15|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit15 ;              ;
+;             |adder_1bit:bit16|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit16 ;              ;
+;             |adder_1bit:bit17|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit17 ;              ;
+;             |adder_1bit:bit18|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit18 ;              ;
+;             |adder_1bit:bit19|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit19 ;              ;
+;             |adder_1bit:bit1|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit1  ;              ;
+;             |adder_1bit:bit20|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit20 ;              ;
+;             |adder_1bit:bit21|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit21 ;              ;
+;             |adder_1bit:bit22|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit22 ;              ;
+;             |adder_1bit:bit23|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit23 ;              ;
+;             |adder_1bit:bit24|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit24 ;              ;
+;             |adder_1bit:bit25|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit25 ;              ;
+;             |adder_1bit:bit26|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit26 ;              ;
+;             |adder_1bit:bit27|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit27 ;              ;
+;             |adder_1bit:bit28|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit28 ;              ;
+;             |adder_1bit:bit29|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit29 ;              ;
+;             |adder_1bit:bit2|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit2  ;              ;
+;             |adder_1bit:bit30|  ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit30 ;              ;
+;             |adder_1bit:bit3|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit3  ;              ;
+;             |adder_1bit:bit4|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit4  ;              ;
+;             |adder_1bit:bit5|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit5  ;              ;
+;             |adder_1bit:bit6|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit6  ;              ;
+;             |adder_1bit:bit7|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit7  ;              ;
+;             |adder_1bit:bit8|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit8  ;              ;
+;             |adder_1bit:bit9|   ; 2 (2)             ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit9  ;              ;
+;       |regfile:i_regfile|       ; 46 (46)           ; 992 (992)    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|datapath:i_datapath|regfile:i_regfile                               ;              ;
+;    |hazard:i_hazard|            ; 34 (34)           ; 0 (0)        ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |RV32I|hazard:i_hazard                                                     ;              ;
++---------------------------------+-------------------+--------------+-------------+--------------+---------+-----------+------+--------------+----------------------------------------------------------------------------+--------------+
+Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
+
+
++---------------------------------------------------------------------------------------------------+
+; Registers Removed During Synthesis                                                                ;
++----------------------------------------------+----------------------------------------------------+
+; Register name                                ; Reason for Removal                                 ;
++----------------------------------------------+----------------------------------------------------+
+; datapath:i_datapath|auipcE                   ; Stuck at GND due to stuck port data_in             ;
+; datapath:i_datapath|alucontrolE[2..3]        ; Stuck at GND due to stuck port data_in             ;
+; datapath:i_datapath|auipc_lui_immE[0..11]    ; Stuck at GND due to stuck port data_in             ;
+; datapath:i_datapath|se_jalr_imm_temp[0]      ; Stuck at GND due to stuck port data_in             ;
+; datapath:i_datapath|pcE[0..31]               ; Lost fanout                                        ;
+; datapath:i_datapath|pcplus4D[1]              ; Merged with datapath:i_datapath|pcD[1]             ;
+; datapath:i_datapath|pcplus4D[0]              ; Merged with datapath:i_datapath|pcD[0]             ;
+; datapath:i_datapath|se_imm_stypeE[4]         ; Merged with datapath:i_datapath|rdE[4]             ;
+; datapath:i_datapath|se_imm_stypeE[3]         ; Merged with datapath:i_datapath|rdE[3]             ;
+; datapath:i_datapath|se_imm_stypeE[2]         ; Merged with datapath:i_datapath|rdE[2]             ;
+; datapath:i_datapath|se_imm_stypeE[1]         ; Merged with datapath:i_datapath|rdE[1]             ;
+; datapath:i_datapath|se_imm_stypeE[0]         ; Merged with datapath:i_datapath|rdE[0]             ;
+; datapath:i_datapath|se_imm_itypeE[11..30]    ; Merged with datapath:i_datapath|se_imm_itypeE[31]  ;
+; datapath:i_datapath|se_imm_stypeE[11..31]    ; Merged with datapath:i_datapath|se_imm_itypeE[31]  ;
+; datapath:i_datapath|auipc_lui_immE[31]       ; Merged with datapath:i_datapath|se_imm_itypeE[31]  ;
+; datapath:i_datapath|se_jalr_imm_temp[12..31] ; Merged with datapath:i_datapath|se_imm_itypeE[31]  ;
+; datapath:i_datapath|se_imm_stypeE[10]        ; Merged with datapath:i_datapath|se_imm_itypeE[10]  ;
+; datapath:i_datapath|auipc_lui_immE[30]       ; Merged with datapath:i_datapath|se_imm_itypeE[10]  ;
+; datapath:i_datapath|se_jalr_imm_temp[11]     ; Merged with datapath:i_datapath|se_imm_itypeE[10]  ;
+; datapath:i_datapath|se_imm_stypeE[9]         ; Merged with datapath:i_datapath|se_imm_itypeE[9]   ;
+; datapath:i_datapath|auipc_lui_immE[29]       ; Merged with datapath:i_datapath|se_imm_itypeE[9]   ;
+; datapath:i_datapath|se_jalr_imm_temp[10]     ; Merged with datapath:i_datapath|se_imm_itypeE[9]   ;
+; datapath:i_datapath|se_imm_stypeE[8]         ; Merged with datapath:i_datapath|se_imm_itypeE[8]   ;
+; datapath:i_datapath|auipc_lui_immE[28]       ; Merged with datapath:i_datapath|se_imm_itypeE[8]   ;
+; datapath:i_datapath|se_jalr_imm_temp[9]      ; Merged with datapath:i_datapath|se_imm_itypeE[8]   ;
+; datapath:i_datapath|se_imm_stypeE[7]         ; Merged with datapath:i_datapath|se_imm_itypeE[7]   ;
+; datapath:i_datapath|auipc_lui_immE[27]       ; Merged with datapath:i_datapath|se_imm_itypeE[7]   ;
+; datapath:i_datapath|se_jalr_imm_temp[8]      ; Merged with datapath:i_datapath|se_imm_itypeE[7]   ;
+; datapath:i_datapath|se_imm_stypeE[6]         ; Merged with datapath:i_datapath|se_imm_itypeE[6]   ;
+; datapath:i_datapath|auipc_lui_immE[26]       ; Merged with datapath:i_datapath|se_imm_itypeE[6]   ;
+; datapath:i_datapath|se_jalr_imm_temp[7]      ; Merged with datapath:i_datapath|se_imm_itypeE[6]   ;
+; datapath:i_datapath|se_imm_stypeE[5]         ; Merged with datapath:i_datapath|se_imm_itypeE[5]   ;
+; datapath:i_datapath|auipc_lui_immE[25]       ; Merged with datapath:i_datapath|se_imm_itypeE[5]   ;
+; datapath:i_datapath|se_jalr_imm_temp[6]      ; Merged with datapath:i_datapath|se_imm_itypeE[5]   ;
+; datapath:i_datapath|rs2E[4]                  ; Merged with datapath:i_datapath|se_imm_itypeE[4]   ;
+; datapath:i_datapath|auipc_lui_immE[24]       ; Merged with datapath:i_datapath|se_imm_itypeE[4]   ;
+; datapath:i_datapath|se_jalr_imm_temp[5]      ; Merged with datapath:i_datapath|se_imm_itypeE[4]   ;
+; datapath:i_datapath|rs2E[3]                  ; Merged with datapath:i_datapath|se_imm_itypeE[3]   ;
+; datapath:i_datapath|auipc_lui_immE[23]       ; Merged with datapath:i_datapath|se_imm_itypeE[3]   ;
+; datapath:i_datapath|se_jalr_imm_temp[4]      ; Merged with datapath:i_datapath|se_imm_itypeE[3]   ;
+; datapath:i_datapath|rs2E[2]                  ; Merged with datapath:i_datapath|se_imm_itypeE[2]   ;
+; datapath:i_datapath|auipc_lui_immE[22]       ; Merged with datapath:i_datapath|se_imm_itypeE[2]   ;
+; datapath:i_datapath|se_jalr_imm_temp[3]      ; Merged with datapath:i_datapath|se_imm_itypeE[2]   ;
+; datapath:i_datapath|rs2E[1]                  ; Merged with datapath:i_datapath|se_imm_itypeE[1]   ;
+; datapath:i_datapath|auipc_lui_immE[21]       ; Merged with datapath:i_datapath|se_imm_itypeE[1]   ;
+; datapath:i_datapath|se_jalr_imm_temp[2]      ; Merged with datapath:i_datapath|se_imm_itypeE[1]   ;
+; datapath:i_datapath|rs2E[0]                  ; Merged with datapath:i_datapath|se_imm_itypeE[0]   ;
+; datapath:i_datapath|auipc_lui_immE[20]       ; Merged with datapath:i_datapath|se_imm_itypeE[0]   ;
+; datapath:i_datapath|se_jalr_imm_temp[1]      ; Merged with datapath:i_datapath|se_imm_itypeE[0]   ;
+; datapath:i_datapath|rs1E[4]                  ; Merged with datapath:i_datapath|auipc_lui_immE[19] ;
+; datapath:i_datapath|rs1E[3]                  ; Merged with datapath:i_datapath|auipc_lui_immE[18] ;
+; datapath:i_datapath|rs1E[2]                  ; Merged with datapath:i_datapath|auipc_lui_immE[17] ;
+; datapath:i_datapath|rs1E[1]                  ; Merged with datapath:i_datapath|auipc_lui_immE[16] ;
+; datapath:i_datapath|rs1E[0]                  ; Merged with datapath:i_datapath|auipc_lui_immE[15] ;
+; datapath:i_datapath|instE[14]                ; Merged with datapath:i_datapath|auipc_lui_immE[14] ;
+; datapath:i_datapath|instE[13]                ; Merged with datapath:i_datapath|auipc_lui_immE[13] ;
+; datapath:i_datapath|instE[12]                ; Merged with datapath:i_datapath|auipc_lui_immE[12] ;
+; datapath:i_datapath|jal_destE[0]             ; Merged with datapath:i_datapath|branch_destE[0]    ;
+; datapath:i_datapath|pcplus4E[0]              ; Merged with datapath:i_datapath|branch_destE[0]    ;
+; Total Number of Removed Registers = 160      ;                                                    ;
++----------------------------------------------+----------------------------------------------------+
+
+
++------------------------------------------------------------------------------------------------------------------------------------------------+
+; Removed Registers Triggering Further Register Optimizations                                                                                    ;
++----------------------------+---------------------------+---------------------------------------------------------------------------------------+
+; Register name              ; Reason for Removal        ; Registers Removed due to This Register                                                ;
++----------------------------+---------------------------+---------------------------------------------------------------------------------------+
+; datapath:i_datapath|auipcE ; Stuck at GND              ; datapath:i_datapath|pcE[31], datapath:i_datapath|pcE[30],                             ;
+;                            ; due to stuck port data_in ; datapath:i_datapath|pcE[29], datapath:i_datapath|pcE[28],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[27], datapath:i_datapath|pcE[26],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[25], datapath:i_datapath|pcE[24],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[23], datapath:i_datapath|pcE[22],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[21], datapath:i_datapath|pcE[20],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[19], datapath:i_datapath|pcE[18],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[17], datapath:i_datapath|pcE[16],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[15], datapath:i_datapath|pcE[14],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[13], datapath:i_datapath|pcE[12],                             ;
+;                            ;                           ; datapath:i_datapath|pcE[11], datapath:i_datapath|pcE[10], datapath:i_datapath|pcE[9], ;
+;                            ;                           ; datapath:i_datapath|pcE[8], datapath:i_datapath|pcE[7], datapath:i_datapath|pcE[6],   ;
+;                            ;                           ; datapath:i_datapath|pcE[5], datapath:i_datapath|pcE[4], datapath:i_datapath|pcE[3],   ;
+;                            ;                           ; datapath:i_datapath|pcE[2], datapath:i_datapath|pcE[1], datapath:i_datapath|pcE[0]    ;
++----------------------------+---------------------------+---------------------------------------------------------------------------------------+
+
+
++------------------------------------------------------+
+; General Register Statistics                          ;
++----------------------------------------------+-------+
+; Statistic                                    ; Value ;
++----------------------------------------------+-------+
+; Total registers                              ; 1523  ;
+; Number of registers using Synchronous Clear  ; 105   ;
+; Number of registers using Synchronous Load   ; 32    ;
+; Number of registers using Asynchronous Clear ; 499   ;
+; Number of registers using Asynchronous Load  ; 0     ;
+; Number of registers using Clock Enable       ; 1150  ;
+; Number of registers using Preset             ; 0     ;
++----------------------------------------------+-------+
+
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                              ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                    ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------+
+; 4:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; Yes        ; |RV32I|datapath:i_datapath|aluoutM[14]        ;
+; 3:1                ; 32 bits   ; 64 LEs        ; 32 LEs               ; 32 LEs                 ; Yes        ; |RV32I|instD[19]                              ;
+; 5:1                ; 30 bits   ; 90 LEs        ; 90 LEs               ; 0 LEs                  ; Yes        ; |RV32I|datapath:i_datapath|pcF[15]            ;
+; 34:1               ; 32 bits   ; 704 LEs       ; 704 LEs              ; 0 LEs                  ; Yes        ; |RV32I|datapath:i_datapath|rs1_dataE[1]       ;
+; 34:1               ; 32 bits   ; 704 LEs       ; 704 LEs              ; 0 LEs                  ; Yes        ; |RV32I|datapath:i_datapath|rs2_dataE[0]       ;
+; 3:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|alusrcfw1[4]       ;
+; 3:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|memwrite_dataE[29] ;
+; 3:1                ; 32 bits   ; 64 LEs        ; 64 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|rd_data[8]         ;
+; 4:1                ; 7 bits    ; 14 LEs        ; 14 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|alusrc2[7]         ;
+; 4:1                ; 19 bits   ; 38 LEs        ; 38 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|alusrc2[30]        ;
+; 4:1                ; 5 bits    ; 10 LEs        ; 10 LEs               ; 0 LEs                  ; No         ; |RV32I|datapath:i_datapath|alusrc2[4]         ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+-----------------------------------------------+
+
+
++-------------------------------+
+; Analysis & Synthesis Messages ;
++-------------------------------+
+Info: *******************************************************************
+Info: Running Quartus II Analysis & Synthesis
+    Info: Version 9.1 Build 350 03/24/2010 Service Pack 2 SJ Web Edition
+    Info: Processing started: Sat Nov 29 23:39:28 2025
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off ARM_System -c ARM_System
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/rv32i_system.v
+    Info: Found entity 1: RV32I_System
+Info: Found 5 design units, including 5 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/rv32i_core/basic_modules.v
+    Info: Found entity 1: regfile
+    Info: Found entity 2: adder_1bit
+    Info: Found entity 3: mux2
+    Info: Found entity 4: alu
+    Info: Found entity 5: adder_32bit
+Info: Found 6 design units, including 6 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/rv32i_core/rv32icpu.v
+    Info: Found entity 1: RV32I
+    Info: Found entity 2: controller
+    Info: Found entity 3: maindec
+    Info: Found entity 4: aludec
+    Info: Found entity 5: datapath
+    Info: Found entity 6: hazard
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/uart/txunit.v
+    Info: Found entity 1: TxUnit
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/uart/clkunit.v
+    Info: Found entity 1: ClkUnit
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/uart/miniuart.v
+    Info: Found entity 1: miniUART
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/uart/rxunit.v
+    Info: Found entity 1: RxUnit
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/timer/timercounter.v
+    Info: Found entity 1: TimerCounter
+Info: Found 2 design units, including 2 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/gpio/gpio.v
+    Info: Found entity 1: GPIO
+    Info: Found entity 2: key_detect
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/decoder/addr_decoder.v
+    Info: Found entity 1: Addr_Decoder
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/altera_pll/altpll_clkgen.v
+    Info: Found entity 1: ALTPLL_clkgen
+Info: Found 1 design units, including 1 entities, in source file /users/user/desktop/codespace/computerarhitecture/risc-v_pipeline_simulator/arm_system/altera_mem_dual_port/ram2port_inst_data.v
+    Info: Found entity 1: ram2port_inst_data
+Warning (10236): Verilog HDL Implicit Net warning at RV32ICPU.v(88): created implicit net for "stall"
+Warning (10236): Verilog HDL Implicit Net warning at RV32ICPU.v(99): created implicit net for "regwriteM"
+Warning (10236): Verilog HDL Implicit Net warning at RV32ICPU.v(100): created implicit net for "regwriteW"
+Warning (10236): Verilog HDL Implicit Net warning at RV32ICPU.v(101): created implicit net for "memtoregE"
+Warning (10236): Verilog HDL Implicit Net warning at RV32ICPU.v(103): created implicit net for "pcsrcE"
+Info: Elaborating entity "RV32I" for the top level hierarchy
+Info: Elaborating entity "controller" for hierarchy "controller:i_controller"
+Info: Elaborating entity "maindec" for hierarchy "controller:i_controller|maindec:i_maindec"
+Info: Elaborating entity "aludec" for hierarchy "controller:i_controller|aludec:i_aludec"
+Info: Elaborating entity "datapath" for hierarchy "datapath:i_datapath"
+Info: Elaborating entity "regfile" for hierarchy "datapath:i_datapath|regfile:i_regfile"
+Info: Elaborating entity "alu" for hierarchy "datapath:i_datapath|alu:i_alu"
+Warning (10036): Verilog HDL or VHDL warning at basic_modules.v(163): object "slt" assigned a value but never read
+Info: Elaborating entity "adder_32bit" for hierarchy "datapath:i_datapath|alu:i_alu|adder_32bit:iadder32"
+Info: Elaborating entity "adder_1bit" for hierarchy "datapath:i_datapath|alu:i_alu|adder_32bit:iadder32|adder_1bit:bit31"
+Info: Elaborating entity "hazard" for hierarchy "hazard:i_hazard"
+Warning (10034): Output port "fw3E" at RV32ICPU.v(820) has no driver
+Warning: Output pins are stuck at VCC or GND
+    Warning (13410): Pin "fw3E[0]" is stuck at GND
+    Warning (13410): Pin "fw3E[1]" is stuck at GND
+Info: 32 registers lost all their fanouts during netlist optimizations. The first 32 are displayed below.
+    Info: Register "datapath:i_datapath|pcE[31]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[30]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[29]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[28]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[27]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[26]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[25]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[24]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[23]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[22]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[21]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[20]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[19]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[18]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[17]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[16]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[15]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[14]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[13]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[12]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[11]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[10]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[9]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[8]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[7]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[6]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[5]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[4]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[3]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[2]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[1]" lost all its fanouts during netlist optimizations.
+    Info: Register "datapath:i_datapath|pcE[0]" lost all its fanouts during netlist optimizations.
+Info: Generated suppressed messages file C:/Users/USER/Desktop/codespace/computerarhitecture/RISC-V_Pipeline_simulator/ARM_System_Syn/ARM_System.map.smsg
+Info: Implemented 3713 device resources after synthesis - the final resource count might be different
+    Info: Implemented 66 input pins
+    Info: Implemented 123 output pins
+    Info: Implemented 3524 logic cells
+Info: Quartus II Analysis & Synthesis was successful. 0 errors, 10 warnings
+    Info: Peak virtual memory: 238 megabytes
+    Info: Processing ended: Sat Nov 29 23:39:37 2025
+    Info: Elapsed time: 00:00:09
+    Info: Total CPU time (on all processors): 00:00:04
+
+
++------------------------------------------+
+; Analysis & Synthesis Suppressed Messages ;
++------------------------------------------+
+The suppressed messages can be found in C:/Users/USER/Desktop/codespace/computerarhitecture/RISC-V_Pipeline_simulator/ARM_System_Syn/ARM_System.map.smsg.
+
+

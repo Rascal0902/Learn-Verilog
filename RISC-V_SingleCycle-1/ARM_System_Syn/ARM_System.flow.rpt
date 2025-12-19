@@ -1,0 +1,132 @@
+Flow report for ARM_System
+Sat Nov 08 23:35:33 2025
+Quartus II Version 9.1 Build 350 03/24/2010 Service Pack 2 SJ Web Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Flow Summary
+  3. Flow Settings
+  4. Flow Non-Default Global Settings
+  5. Flow Elapsed Time
+  6. Flow OS Summary
+  7. Flow Log
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 1991-2010 Altera Corporation
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and its AMPP partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, Altera MegaCore Function License 
+Agreement, or other applicable license agreement, including, 
+without limitation, that your use is for the sole purpose of 
+programming logic devices manufactured by Altera and sold by 
+Altera or its authorized distributors.  Please refer to the 
+applicable agreement for further details.
+
+
+
++-----------------------------------------------------------------------------------+
+; Flow Summary                                                                      ;
++------------------------------------+----------------------------------------------+
+; Flow Status                        ; Successful - Sat Nov 08 23:35:32 2025        ;
+; Quartus II Version                 ; 9.1 Build 350 03/24/2010 SP 2 SJ Web Edition ;
+; Revision Name                      ; ARM_System                                   ;
+; Top-level Entity Name              ; RV32I_System                                 ;
+; Family                             ; Cyclone IV E                                 ;
+; Device                             ; EP4CE115F29C7                                ;
+; Timing Models                      ; Preliminary                                  ;
+; Met timing requirements            ; N/A                                          ;
+; Total logic elements               ; 2,701 / 114,480 ( 2 % )                      ;
+;     Total combinational functions  ; 2,632 / 114,480 ( 2 % )                      ;
+;     Dedicated logic registers      ; 1,583 / 114,480 ( 1 % )                      ;
+; Total registers                    ; 1583                                         ;
+; Total pins                         ; 108 / 529 ( 20 % )                           ;
+; Total virtual pins                 ; 0                                            ;
+; Total memory bits                  ; 65,536 / 3,981,312 ( 2 % )                   ;
+; Embedded Multiplier 9-bit elements ; 0 / 532 ( 0 % )                              ;
+; Total PLLs                         ; 1 / 4 ( 25 % )                               ;
++------------------------------------+----------------------------------------------+
+
+
++-----------------------------------------+
+; Flow Settings                           ;
++-------------------+---------------------+
+; Option            ; Setting             ;
++-------------------+---------------------+
+; Start date & time ; 11/08/2025 23:34:50 ;
+; Main task         ; Compilation         ;
+; Revision Name     ; ARM_System          ;
++-------------------+---------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Flow Non-Default Global Settings                                                                                                                               ;
++-------------------------------------+--------------------------------------------------------------------------+---------------+--------------+----------------+
+; Assignment Name                     ; Value                                                                    ; Default Value ; Entity Name  ; Section Id     ;
++-------------------------------------+--------------------------------------------------------------------------+---------------+--------------+----------------+
+; COMPILER_SIGNATURE_ID               ; 22072702997940.176261249028316                                           ; --            ; --           ; --             ;
+; FMAX_REQUIREMENT                    ; 50 MHz                                                                   ; --            ; --           ; --             ;
+; IP_TOOL_NAME                        ; RAM: 2-PORT                                                              ; --            ; --           ; --             ;
+; IP_TOOL_VERSION                     ; 9.1                                                                      ; --            ; --           ; --             ;
+; MAX_CORE_JUNCTION_TEMP              ; 85                                                                       ; --            ; --           ; --             ;
+; MIN_CORE_JUNCTION_TEMP              ; 0                                                                        ; --            ; --           ; --             ;
+; MISC_FILE                           ; ../ARM_System/Altera_Mem_Dual_Port/ram2port_inst_data.bsf                ; --            ; --           ; --             ;
+; MISC_FILE                           ; ../ARM_System/Altera_Mem_Dual_Port/ram2port_inst_data_inst.v             ; --            ; --           ; --             ;
+; MISC_FILE                           ; ../ARM_System/Altera_Mem_Dual_Port/ram2port_inst_data_bb.v               ; --            ; --           ; --             ;
+; MISC_FILE                           ; ../ARM_System/Altera_Mem_Dual_Port/ram2port_inst_data.inc                ; --            ; --           ; --             ;
+; MISC_FILE                           ; ../ARM_System/Altera_Mem_Dual_Port/ram2port_inst_data.cmp                ; --            ; --           ; --             ;
+; MISC_FILE                           ; C:/altera/91sp2/quartus/RISC-V_SingleCycle/ARM_System_Syn/ARM_System.dpf ; --            ; --           ; --             ;
+; NOMINAL_CORE_SUPPLY_VOLTAGE         ; 1.2V                                                                     ; --            ; --           ; --             ;
+; PARTITION_COLOR                     ; 16764057                                                                 ; --            ; RV32I_System ; Top            ;
+; PARTITION_FITTER_PRESERVATION_LEVEL ; PLACEMENT_AND_ROUTING                                                    ; --            ; RV32I_System ; Top            ;
+; PARTITION_NETLIST_TYPE              ; SOURCE                                                                   ; --            ; RV32I_System ; Top            ;
+; TOP_LEVEL_ENTITY                    ; RV32I_System                                                             ; ARM_System    ; --           ; --             ;
+; USE_GENERATED_PHYSICAL_CONSTRAINTS  ; Off                                                                      ; --            ; --           ; eda_blast_fpga ;
++-------------------------------------+--------------------------------------------------------------------------+---------------+--------------+----------------+
+
+
++-------------------------------------------------------------------------------------------------------------------------------+
+; Flow Elapsed Time                                                                                                             ;
++---------------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Module Name               ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
++---------------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Analysis & Synthesis      ; 00:00:16     ; 1.0                     ; 250 MB              ; 00:00:07                           ;
+; Fitter                    ; 00:00:19     ; 1.0                     ; 425 MB              ; 00:00:08                           ;
+; TimeQuest Timing Analyzer ; 00:00:05     ; 1.0                     ; 334 MB              ; 00:00:01                           ;
+; Assembler                 ; 00:00:04     ; 1.0                     ; 458 MB              ; 00:00:01                           ;
+; Total                     ; 00:00:40     ; --                      ; --                  ; 00:00:16                           ;
++---------------------------+--------------+-------------------------+---------------------+------------------------------------+
+
+
++--------------------------------------------------------------------------------------------+
+; Flow OS Summary                                                                            ;
++---------------------------+------------------+---------------+------------+----------------+
+; Module Name               ; Machine Hostname ; OS Name       ; OS Version ; Processor type ;
++---------------------------+------------------+---------------+------------+----------------+
+; Analysis & Synthesis      ; DESKTOP-MEU4E36  ; Windows Vista ; 6.2        ; x86_64         ;
+; Fitter                    ; DESKTOP-MEU4E36  ; Windows Vista ; 6.2        ; x86_64         ;
+; Assembler                 ; DESKTOP-MEU4E36  ; Windows Vista ; 6.2        ; x86_64         ;
+; TimeQuest Timing Analyzer ; DESKTOP-MEU4E36  ; Windows Vista ; 6.2        ; x86_64         ;
++---------------------------+------------------+---------------+------------+----------------+
+
+
+------------
+; Flow Log ;
+------------
+quartus_map --read_settings_files=on --write_settings_files=off ARM_System -c ARM_System
+quartus_fit --read_settings_files=off --write_settings_files=off ARM_System -c ARM_System
+quartus_asm --read_settings_files=off --write_settings_files=off ARM_System -c ARM_System
+quartus_sta ARM_System -c ARM_System
+
+
+

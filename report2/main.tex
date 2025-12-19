@@ -1,0 +1,454 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{geometry}
+\usepackage{graphicx}
+\geometry{margin=1in}
+\usepackage{kotex}
+\usepackage{hyperref}
+\usepackage{setspace}
+\onehalfspacing
+
+\begin{document}
+
+{\large \textbf{Computer Architecture HW 2 Report}} \newline
+{\large \textbf{2023320123 박건호}} \newline
+
+\section*{1. Introduction}
+
+이 report는 RV32I 기반 5-stage Pipeline CPU implement에 대한 상세한 내부 구조 분석으로, 특히 Pipeline Hazard(data, control) 처리 메커니즘에 초점을 맞추어
+Datapath의 IF, ID, EX, MEM, WB 각 단계에서 Hazard가 어떻게 감지되고,
+어떻게 해결되며, 각 단계가 Hazard Unit의 제어 신호에 반응하여 동작을 조정하는지를 심도 있게 설명한다.
+
+일반적인 pipeline 설명이 “기능 중심”이라면, 이 report는 hazard 관점에서 CPU의 동작을 재구성하였다. 즉, 각 단계의 목적과 동작뿐 아니라 stall, flush, forwarding이 실제 회로에서 어떤 타이밍으로 적용되고, 왜 그런 control이 필수적인지에 대한 구조적 이유를 세세하게 논한다.
+
+\section*{2. module description}
+
+\subsection*{2-1. RV32I Top Module Description}
+
+RV32I top module은 전체 Pipeline CPU를 통합하는 최상위 module로,  
+각 Stage를 서로 연결하며 Controller와 Datapath, Hazard Unit을 조정하는 중심 역할을 수행한다.
+
+이 module은 instruction memory에서 가져온 instruction(instF)을 받아 pipeline 전체로 전달하고,  
+각 Stage에서 계산된 결과를 기반으로 PC를 갱신하며, ALU·Register File·Memory 접근에 필요한 모든 control signal을 생성/전달한다.
+
+RV32I module의 핵심 구성 요소는 다음과 같다.
+
+\begin{itemize}
+    \item \textbf{Program Counter(PC)} — pipeline의 흐름을 결정하며, stall·flush·branch 결정에 따라 유동적으로 수정된다.
+    \item \textbf{Controller} — opcode, funct3, funct7을 분석하여 ALU 제어, register write enable, memory read/write enable 등 다양한 control 신호를 생성한다.
+    \item \textbf{Datapath} — IF–ID–EX–MEM–WB pipeline stage를 실제로 실행하는 데이터 처리 경로이다.
+    \item \textbf{Hazard Unit} — forwarding, stall, flush를 결정하며 pipeline consistency 유지의 핵심 역할을 한다.
+    \item \textbf{Memory Interface} — MEM stage에서 load/store를 수행하기 위해 address(Memaddr), write data(MemWdata), control 신호(MemWren)를 관리한다.
+\end{itemize}
+
+RV32I top module은 각 module 사이의 timing과 dependency를 통합적으로 관리하며,  
+특히 hazard unit의 stall/flush control를 최상단에서 받아 PC 및 각 pipeline register에 올바르게 적용하는 구조로 이루어져 있다.  
+즉, RV32I는 control path와 data path를 묶는 CPU 역할을 담당한다.
+
+\subsection*{2-2. Datapath Module Description}
+
+Datapath module은 RV32I의 핵심 동작을 실제로 수행하는 module로,  
+instruction fetch부터 register write-back까지의 전체 pipeline 단계(IF–ID–EX–MEM–WB)를 구현한다.
+
+각 stage는 다음과 같은 기능을 가진다.
+
+\subsubsection*{IF Stage (Instruction Fetch)}
+PC를 기반으로 instruction memory에서 instruction을 읽어오고,  
+PC + 4 값을 계산하여 다음 instruction으로 진행할 준비를 한다.  
+branch/jump 결과에 따라 PC 입력이 동적으로 결정되며, stall이 발생하면 PC는 그대로 유지된다.
+
+\subsubsection*{ID Stage (Instruction Decode)}
+instruction을 해석하고 register file에서 rs1, rs2 값을 읽어온다.  
+또한 branch/jump immediate 생성, hazard 판단에 필요한 operand 번호 추출(rs1D, rs2D)을 수행한다. Controller는 opcode 기반으로 ALU 동작, regwrite 여부, memtoreg 등 다양한 control signal를 생성한다.
+
+\subsubsection*{EX Stage (Execute)}
+ALU 연산을 수행하는 stage이다. operand는 forwarding을 통해 최신값을 전달받으며, branch 조건 비교 또한 이 stage에서 수행한다. branch decision(pcsrcE) signal는 pipeline flush에 직접적으로 사용된다.
+
+\subsubsection*{MEM Stage (Memory Access)}
+load/store instruction을 위한 memory 접근이 이루어진다.  
+load는 MEM에서 값을 얻기 때문에 load-use hazard가 구조적으로 발생하며,  
+store instruction의 rs2 값에도 forwarding이 적용된다.
+
+\subsubsection*{WB Stage (Write Back)}
+register file에 최종 결과를 기록하며 pipeline의 마지막 단계이다.  
+write-back 데이터는 EX stage forwarding 경로의 가장 후순위 입력으로 사용되기도 한다.
+
+Datapath 구조 전체는 PC, pipeline registers(IF/ID, ID/EX, EX/MEM, MEM/WB), ALU, immediate generator, register file 등으로 구성되며, 각 Stage는 hazard unit의 control signal(stall, flush, fw1E, fw2E)에 따라 매 cycle마다 자신의 동작을 변화시킬 수 있도록 설계되어 있다.
+
+\subsection*{2-3. Hazard Unit Description}
+
+Hazard Unit은 pipeline CPU에서 발생하는 모든 데이터·제어 hazard를 처리하는 독립된 control 모듈이다. 이 모듈은 forwarding, stall, flush의 발생 여부를 결정하고,  
+Datapath 내부 각 stage가 올바른 시점에 올바른 값을 사용하도록 전체 pipeline 흐름을 조정한다.
+
+Hazard Unit이 처리하는 hazard의 종류는 다음과 같다.
+
+\subsubsection*{1. Data Hazard (RAW Hazard)}
+이전 명령의 결과값이 아직 register file에 기록되지 않았는데 다음 instruction이 해당 값을 사용하려고 할 때 발생한다. 이를 해결하기 위해 Hazard Unit은 두 단계에 걸친 forwarding 경로를 제공한다.
+
+\begin{itemize}
+    \item \textbf{EX hazard}: 직전 instruction의 값 → EX/MEM 결과 forwarding
+    \item \textbf{MEM hazard}: 두 cycle 전 instruction의 값 → MEM/WB 결과 forwarding
+\end{itemize}
+
+이때 fw1E, fw2E control 신호를 통해 EX stage의 ALU operand mux가 최신 데이터를 선택하도록 한다.
+
+\subsubsection*{2. Load-use Hazard}
+load instruction의 결과는 MEM stage에서야 유효해지므로,  
+바로 다음 instruction이 그 값을 operand로 사용할 수 없다.  
+forwarding이 불가능한 유일한 케이스이며, stall이 반드시 필요하다.
+
+Hazard Unit은 다음 조건을 만족하면 stall을 assert한다.
+
+\[
+stall = memtoregE \land (rdE != 5'b0) \land (rdE = rs1D \lor rdE = rs2D)
+\]
+
+stall 발생 시 동작:
+\begin{itemize}
+    \item IF/ID register 유지
+    \item ID/EX control signal을 0으로 → bubble 삽입
+    \item PC 유지
+\end{itemize}
+
+\subsubsection*{3 Control Hazard (branch/jump)}
+branch는 EX stage에서 결정되므로,  
+IF와 ID stage에 이미 잘못된 instruction이 들어와 있을 가능성이 높다.  
+Hazard Unit은 pcsrcE=1이 발생한 cycle에 다음 두 stage를 즉시 flush한다.
+
+\begin{itemize}
+    \item IF/ID → bubble
+    \item ID/EX → control bubble
+\end{itemize}
+
+branch flush는 stall보다 우선 적용되며,  
+이를 통해 pipeline이 잘못된 control flow로 오염되는 것을 방지한다.
+
+Hazard Unit은 pipeline consistency를 유지하는 모든 timing control의 핵심이며,  
+stall/flush/forwarding을 통해 pipeline 성능과 correctness를 동시에 확보하는 구조적 기반을 제공한다.
+
+
+\section*{3. Overall Datapath in Hazard perspective}
+
+RV32I Pipeline CPU는 5-stage 구조(IF–ID–EX–MEM–WB)를 기반으로 한다.
+그러나 단순히 단계를 연결한 것이 아니라, 각 단계는 Hazard Unit과의 상호작용을 통해 동작이 실시간으로 고쳐진다.
+
+Pipeline은 본질적으로 sequence 실행 규칙을 어기는 구조이기 때문에,
+RAW(Read After Write), Control Hazard, Load-use Hazard 등 다양한 위험 요소가 내재한다. 이 CPU는 다음 세 가지 핵심 원칙으로 hazard를 처리한다.
+
+\begin{enumerate}
+    \item \textbf{Forwarding으로 가능한 모든 hazard를 제거한다.}
+    \item \textbf{Forwarding이 불가능한 유일한 경우(load-use)는 stall을 사용한다.}
+    \item \textbf{branch/jump 성공 시 즉시 flush하여 control hazard를 제거한다.}
+\end{enumerate}
+
+이 세 원칙은 뒤에서 설명할 모든 Stage의 동작을 결정하며,
+각 단계는 Hazard Unit으로부터 들어오는 제어 신호(stall, pcsrcE, fw1E, fw2E)에 따라
+역할을 매 cycle 재조정한다.
+
+\subsection*{3. Datapath Stage-by-Stage (Hazard 중심 상세 해설)}
+
+이제부터는 Pipeline의 각 단계를 hazard 중심으로 재해석한다.
+각 Stage는 본래의 기능보다는
+\textbf{Hazard 발생 시 어떤 동작을 수행하고,
+왜 그 동작이 pipeline consistency를 유지하는 데 필요한지}에 집중하여 설명한다.
+
+\subsubsection*{3.1 IF Stage}
+
+IF Stage는 instruction을 가져오는 단순한 역할처럼 보이지만,
+실제로는 전체 pipeline 중 가장 많은 제어 신호(stall, flush, pcsrcE)의 영향을 받는 단계이다.
+
+(1) stall 발생 시: PC 고정 유지
+
+load-use hazard가 탐지되면 Hazard Unit은 stall 신호를 assert한다.
+stall 시 PC는 변화하지 않고 동일한 instruction이 유지된다.
+이는 Decode 단계가 load 결과를 기다리도록 하여,
+다음 명령이 잘못된 연산자를 가지고 실행되는 것을 방지한다.
+
+(2) branch/jump 성공 시: PC ← branch target
+
+branch는 EX Stage에서 결정되기 때문에,
+이 결정 시점은 IF Stage보다 2-stage 뒤에 있다.
+EX Stage에서 pcsrcE가 1이 되면 IF Stage는 즉시 PC를 target 주소로 변경한다.
+이때 IF/ID 레지스터는 flush되어 잘못된 instruction이 다음 단계로 전달되지 않는다.
+
+(3) 정상 실행 시
+
+위 상황이 없으면 PC는 pcplus4F로 증가한다.
+특히 pcplus4F는 jal/jalr 명령에서 link value로 사용되므로
+IF Stage에서 반드시 계산되어 이후 Stage로 전달되어야 한다.
+
+이 설계는 branch가 pipeline 앞단에 미치는 영향을 최소화하면서
+EX Stage의 계산 결과를 즉시 반영할 수 있게 한다.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection*{3.2 IF/ID Register}
+
+IF/ID register는 pipeline의 앞단과 뒷단을 분리해주는 첫 번째 지점이다.
+이 register는 다음 조건에서만 업데이트된다.
+
+\[
+(\neg reset) \land (\neg pcsrcE) \land (\neg stall)
+\]
+
+1. IF/ID와 flush의 관계
+
+pcsrcE가 1이면 IF/ID는 즉시 bubble(0)로 덮어써진다.
+이는 branch가 EX 단계에서 뒤늦게 결정되기 때문이다.
+Decode 단계에 잘못된 명령이 들어가면 pipeline 전체가 오염되므로,
+flush는 반드시 IF/ID 단계에 가장 먼저 적용되어야 한다.
+
+2. stall 시 IF/ID 유지
+
+load-use hazard 발생 시 IF/ID는 그대로 유지된다.
+이 유지 동작은 Decode 단계가 동일한 instruction을 반복 평가하도록 하여
+ALU가 준비되기를 기다리게 만든다.
+
+IF/ID는 hazard 관점에서 \textbf{“Decode Stage를 보호하는 차단막”} 역할을 한다.
+
+\subsubsection*{3.3 ID Stage}
+
+ID Stage는 instruction decode뿐 아니라 hazard 판단의 핵심이 되는 모든 정보를 생성한다.
+
+\begin{itemize}
+    \item rs1D, rs2D: 다음 instruction이 읽는 register
+    \item rdE: 앞 instruction이 EX stage에서 쓰려는 register
+    \item rdM: MEM stage 목적지
+    \item rdW: WB stage 목적지
+    \item memtoregE: load instruction 여부
+    \item regwriteM, regwriteW: forwarding 가능 여부
+\end{itemize}
+
+Hazard Unit은 이 정보를 기반으로 stall 또는 forwarding을 결정한다.
+
+\subsubsection*{Immediate 생성과 control hazard의 연계}
+branch(B-type), jump(J-type)의 즉시값은 ID Stage에서 생성된다.
+즉시값이 잘못 생성되면 branch target이 잘못 계산되어
+control hazard가 더 큰 문제를 야기한다.
+따라서 즉시값 생성은 hazard 처리의 일부이다.
+
+\subsubsection*{ID는 hazard를 판정하는 유일한 Stage}
+Hazard Unit은 ID Stage의 레지스터 번호(rs1D, rs2D)를 기반으로
+앞 Stage의 목적 레지스터(rdE, rdM)와 비교하여 hazard를 판별한다.
+
+특히 load-use hazard는 다음 식으로 판단된다.
+
+\[
+stall = memtoregE \land (rdE = rs1D \lor rdE = rs2D)
+\]
+
+즉, hazard 판단의 중심 Stage는 EX도 MEM도 아닌 \textbf{ID}이다.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection*{3.4 ID/EX Register}
+
+ID/EX register는 Decode Stage에서 생성된 control/data를 EX Stage로 전달한다.
+stall 또는 flush 발생 시 이 레지스터는 control만 0으로 설정하여 bubble을 삽입한다.
+
+bubble은 EX Stage가 “아무 행동도 하지 않도록” 만드는 구조이므로,
+ALU 연산, regwrite, memwrite를 모두 0으로 만들어야 한다.
+operand 데이터는 버려져도 상관없다. 중요한 것은 control signal를 0으로 하여
+EX Stage에서 부작용이 발생하지 않게 만드는 것이다.
+
+ID/EX는 hazard를 Stage 간 “전달하는 경계점”으로서 결정적 역할을 한다.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection*{3.5 EX Stage}
+
+EX Stage는 hazard 처리가 직접적으로 작동하는 유일한 Stage다.
+Forwarding Unit의 출력인 fw1E, fw2E가 EX Stage operand mux에 영향을 준다.
+
+(1) EX Hazard
+
+직전 instruction의 ALU 결과는 EX/MEM에 저장되어 있으므로,
+MEM Stage result를 직접 ALU input으로 보내야 한다.
+
+이때 fw1E 또는 fw2E는 01이 된다.
+
+(2) MEM Hazard
+
+MEM/WB 값이 EX로 전달된다.
+fw1E, fw2E는 10이 된다.
+
+(3) Store instruction의 rs2 forwarding
+
+store의 rs2 값도 hazard 대상이다.
+만약 forwarding이 없으면 메모리에 잘못된 내용이 기록된다.
+
+(4) Branch 비교 또한 forwarding의 영향을 받음
+
+branch는 rs1E, rs2E의 비교 결과에 따라 결정되므로,
+forwarding이 누락되면 branch 판단 자체가 잘못된다.
+branch misprediction이 아니라 branch mis-execution이라는 더 심각한 문제가 발생한다.
+
+\subsubsection*{3.6 EX/MEM Register}
+
+EX/MEM은 ALU result, store data, rdM 등을 MEM Stage로 안전하게 전달한다.
+
+hazard 관점에서 EX/MEM의 핵심은:
+forwarding이 이미 적용된 EX Stage의 결과를
+pipeline 전체가 \textbf{consistency}을 유지하도록 고정시키는 역할이다.
+
+MEM stage에서 load/store가 잘못된 operand를 사용하지 않도록
+모든 최신 데이터는 EX/MEM에 정확히 저장되어야 한다.
+
+\subsubsection*{3.7 MEM Stage}
+
+load instruction은 MEM Stage에서야 memory 데이터를 읽기 때문에,
+EX Stage에서 사용할 data가 존재하지 않는다.
+
+따라서 MEM Stage는 다음 두 hazard와 직접 연결된다.
+\begin{itemize}
+    \item load-use hazard → stall 필요
+    \item store-data hazard → forwarding 필수
+\end{itemize}
+
+load 결과는 MEM/WB로 전달되고,
+이는 EX Stage forwarding의 두 번째 선택지로 활용된다.
+
+\subsubsection*{3.8 MEM/WB Register}
+
+forwarding unit은 MEM/WB 데이터를 EX Stage operand로 전달할 수 있다.
+따라서 MEM/WB는 “pipeline의 끝”이 아니라,
+\textbf{다음 EX Stage에서 다시 사용되는 hazard 해결의 자원}이다.
+
+regwriteW, rdW, writeback data는
+forwarding 판단의 핵심 입력으로 사용된다.
+
+\subsection*{3.9. Write-Back Stage}
+
+WB Stage는 register file에 값을 기록하는 단계이지만,
+hazard 관점에서는 다음 이유로 중요하다.
+
+\begin{enumerate}
+    \item WB 결과는 EX Stage의 forwarding 입력으로 재사용된다.
+    \item jal/jalr의 PC+4는 decode 단계의 register read에 의존성을 만든다.
+    \item regwriteW는 forwarding 판단의 필요 조건이다.
+\end{enumerate}
+
+즉, WB Stage는 단순 종료 단계가 아니라,
+다음 cycle decode stage의 hazard 유입을 다시 결정하는 Stage이다.
+
+\subsection*{3.10. Hazard Unit}
+
+Hazard Unit은 forwarding, stall, flush를 모두 생성하는 CPU의 핵심 제어 모듈이다.
+
+\subsubsection*{1 Forwarding Unit}
+
+forwarding은 가능한 모든 hazard를 stall 없이 해결한다.
+forwarding의 판단 기준은 다음과 같다.
+
+\begin{itemize}
+    \item MEM Stage는 WB Stage보다 최신이다.
+    \item regwrite가 1일 때만 forwarding할 수 있다.
+    \item 목적 register가 x0이면 forwarding하지 않는다.
+\end{itemize}
+
+이 규칙에 따라 fw1E, fw2E가 결정되어
+ALU operand mux가 최신 값을 선택하게 된다.
+
+\subsubsection*{2 Load-use Hazard}
+
+load instruction의 결과는 MEM Stage에서만 유효하므로,
+EX Stage에서 operand로 사용할 수 없다.
+
+따라서 다음 조건이면 stall이 필요하다.
+
+\[
+stall = memtoregE \land (rdE = rs1D \lor rdE = rs2D)
+\]
+
+stall 발생 시 동작은 다음과 같다.
+
+\begin{itemize}
+    \item IF/ID 유지
+    \item ID/EX control signal 0 → bubble 삽입
+    \item PC 유지
+\end{itemize}
+
+이 stall은 정확히 1 cycle 수행되며,
+load 결과가 MEM/WB에 도달하면 forwarding이 가능해진다.
+
+\subsubsection*{3 Branch Flush}
+
+branch/jump 성공 시 pcsrcE는 다음 두 Stage를 flush한다.
+
+\begin{itemize}
+    \item IF/ID → bubble
+    \item ID/EX → control bubble
+\end{itemize}
+
+branch flush는 stall보다 우선순위가 높다.
+이는 control hazard가 데이터 hazard보다 파이프라인에 더 큰 영향을 미치기 때문이다.
+
+\section*{3. Troubleshooting During Project}
+\subsection*{3.1 Quartus Simulator에서 내부 신호가 보이지 않는 문제}
+
+초기 simulation 과정에서 Quartus의 기본 Simulation Flow로는  
+pipeline 내부의 세부 register가 정상적으로 표시되지 않는 현상이 있었다. top module의 input, output으로 명시된다면 보이지만 내부가 잘 보이지 않았다.특히 MEM/WB 단계의 값과 forwarding 관련 레지스터들이 보이지 않아 hazard 동작을 검증하는 데 큰 어려움이 있었다.
+
+원인은 \textbf{Analysis \& Elaboration 단계가 수행되지 않은 상태에서 시뮬레이터를 직접 실행한 것}이었으며, 아래와 같은 순서로 문제를 해결하였다.
+
+\begin{enumerate}
+    \item Quartus 메뉴에서 \texttt{Processing → Start → Start Analysis \& Elaboration}을 먼저 수행한다.
+    \item 이 과정을 거치면 설계 전체가 netlist 형태로 정리되고,  
+          시뮬레이터가 내부 signal hierarchy를 정확히 load한다.
+    \item 이후 Waveform Editor에서 clock, reset, instruction memory input을 수동으로 추가하였다.
+    \item 테스트할 instruction은 RV32I decoding 사이트에서 직접 assembly code를 변환하여  
+          testbench의 \texttt{instF} input에 수동으로 배치하였다.
+\end{enumerate}
+아래 그림은 해당 과정 중 Waveform 설정 예시를 보여준다.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.92\textwidth]{./source/simulation.jpg}
+    \caption{Analysis \& Elaboration 이후 내부 signal이 정상적으로 보이는 Quartus 시뮬레이션 화면}
+\end{figure}
+
+이 절차를 통해 PC 변화, forwarding 경로 선택, hazard 발생 시 stall/flush 여부 등 필요한 모든 signal를 시각적으로 확인할 수 있었고,  
+pipeline 의 실제 동작이 설계와 일치하는지 검증할 수 있었다.
+
+\subsection*{3.2 Hazard 조건 설정 누락으로 인한 잘못된 데이터 전달 문제}
+
+처음 Hazard Unit을 구성했을 때, \texttt{memtoregE} 관련 로직을 정확히 반영하지 않아  load instruction 이후의 pipeline 단계에서 잘못된 forwarding이 발생하는 문제가 있었다. 특히 load-use hazard에서 stall이 발생해야 하는 경우에도 forwarding을 우선 적용해 EX stage operand가 쓰레기 값으로 들어가는 상황이 자주 발생했다.
+
+이 문제를 해결하기 위해 다양한 instruction 조합을 직접 생성하여 테스트하였다. 그 결과, stall 조건에서 \textbf{memtoregE가 반드시 포함되어야 한다}는 점을 확인했다. 즉,잘못된 메모리 접근 및 register file 오염 문제를 해결할 수 있었다.
+
+\subsection*{3.3 초기 실행 시 출력이 항상 \texttt{0004(flipped)}로 고정되는 문제}
+
+simulator로 검증이 된 뒤, 보드의 출력이 항상 \texttt{0004} (또는 endianness 영향으로 뒤집힌 값)로만 고정되는 문제를 확인하였다. 이는 pipeline이 완전히 정지된 상태처럼 동작하는 매우 치명적인 오류였다.
+
+디버깅 결과, 원인은 \textbf{상위 모듈에서 특정 출력 신호를 wire로 연결해주지 않은 것}이었다. 즉, RV32I top module에서 Datapath 내부의 일부 출력이 상위로 제대로 전달되지 않아서 이상하게 나온 것이었다.
+
+다음과 같은 과정을 수행하였다.
+
+\begin{enumerate}
+    \item RV32I top module의 포트 선언과 내부 선을 전체적으로 다시 점검하였다.
+    \item PC update에 필요한 모든 입력(pcsrcE, pc\_targetE, stall, pcplus4F 등)이  
+          datapath로 정상 전달되는지 확인하였다.
+    \item 선언되지 않은 wire를 모두 보완하고,  
+          output → input 연결이 정확한지 재확인하였다.
+\end{enumerate}
+
+오류를 수정한 후 PC는 branch, jal, jalr, stall 상황에 따라 올바르게 동작하였다.
+
+\subsection*{3.4 jalr Control Hazard 처리 중 immediate 계산 오류}
+
+jalr 명령을 처리할 때, branch/jump target을 계산하는 immediate 값이  
+template 상에서 잘못 조합되어 있는 문제가 있었다. 기존 구조에서는 즉시값을 계산해야하는 단계보다 앞선 단계에서 계산하고 있었다.
+
+이를 해결하기 위해 다음과 같은 수정 작업을 수행했다.
+
+\begin{enumerate}
+    \item ID stage에서 생성된 immediate를 \texttt{imm\_temp}와 같이 별도 변수에 저장한다.
+    \item jalr의 PC target 계산 로직에서  
+          \[
+          pc_target <= alusrcfw1 + se\_jalr\_imm\_temp;
+          \]
+          와 같이 RISC-V 스펙에 맞게 정렬(alignment) 처리까지 적용한다.
+    \item 해당 값을 EX stage의 pcsrcE와 함께 최종 PC mux에 전달하여  
+          jalr가 정확한 주소로 jump되도록 수정하였다.
+\end{enumerate}
+
+이 수정 이후 jalr 명령의 control hazard 처리가 정상적으로 수행되었고,  
+branch flush 및 forwarding과의 상호작용도 올바르게 유지되었다.
+
+\end{document}
